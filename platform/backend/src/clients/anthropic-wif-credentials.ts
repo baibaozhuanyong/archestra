@@ -20,7 +20,10 @@ let cachedToken: { token: string; expiresAt: number } | null = null;
 export function isAnthropicWifEnabled(): boolean {
   const { wif } = config.llm.anthropic;
   return (
-    wif.enabled && !!wif.federationRuleId && !!wif.organizationId
+    wif.enabled &&
+    !!wif.federationRuleId &&
+    !!wif.organizationId &&
+    !!wif.serviceAccountId
   );
 }
 
@@ -81,9 +84,7 @@ export async function getAnthropicWifAccessToken(): Promise<string> {
     federation_rule_id: federationRuleId,
     organization_id: organizationId,
   };
-  if (serviceAccountId) {
-    body.service_account_id = serviceAccountId;
-  }
+  body.service_account_id = serviceAccountId;
   if (workspaceId) {
     body.workspace_id = workspaceId;
   }
@@ -98,10 +99,10 @@ export async function getAnthropicWifAccessToken(): Promise<string> {
   const response = await fetch(url, {
     method: "POST",
     headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
+      "Content-Type": "application/json",
       "anthropic-version": "2023-06-01",
     },
-    body: new URLSearchParams(body).toString(),
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {
